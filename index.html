@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokedex</title>
+</head>
+
+<body>
+
+  <ul id="pokemonList"></ul>
+
+  <div>
+    <button id="prev">Anterior</button>
+    <button id="next">Siguiente</button>
+  </div>
+
+  <script>
+    let offset = 0;
+    const limit = 20;
+    const list = document.getElementById("pokemonList");
+
+    function renderPokemons(pokemons) {
+      list.innerHTML = ""; 
+      pokemons.forEach((poke, index) => {
+        const id = offset + index + 1;
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <span>${poke.name}</span>
+          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png" alt="${poke.name}">
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function getPokemons() {
+      const url = `https://pokeapi.co/api/v2/pokemon?offset=${offset}&limit=${limit}`;
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          renderPokemons(data.results);
+        })
+        .catch(err => console.error(err));
+    }
+
+    document.getElementById("next").addEventListener("click", () => {
+      offset += limit;
+      getPokemons();
+    });
+
+    document.getElementById("prev").addEventListener("click", () => {
+      if (offset >= limit) {
+        offset -= limit;
+        getPokemons();
+      }
+    });
+
+    getPokemons();
+  </script>
+</body>
+
+</html>
